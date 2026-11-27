@@ -76,7 +76,7 @@ append.vue
 
 ### Keyboard Navigation
 
-When the option menu is open, the up and down arrow keys move between options without moving the input caret. When the menu is closed or an input method is composing text, the default arrow key behavior is preserved.
+When the option menu is open and has a selectable option, the up and down arrow keys move between options without moving the input caret. When the menu is closed, no option is selectable, or an input method is composing text, the default arrow key behavior is preserved.
 
 ### AutoComplete Methods
 

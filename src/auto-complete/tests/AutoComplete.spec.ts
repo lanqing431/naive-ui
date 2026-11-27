@@ -1,6 +1,7 @@
 import type { AutoCompleteProps } from '../index'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
+import { NInternalSelectMenu } from '../../_internal'
 import { NAutoComplete } from '../index'
 
 describe('n-auto-complete', () => {
@@ -17,9 +18,8 @@ describe('n-auto-complete', () => {
     try {
       const input = wrapper.find('input')
       await input.trigger('focus')
-      expect(
-        document.querySelector('.n-base-select-option--pending')?.textContent
-      ).toBe('first')
+      const menu = wrapper.getComponent(NInternalSelectMenu)
+      expect(menu.vm.getPendingTmNode()?.rawNode.label).toBe('first')
       const event = new KeyboardEvent('keydown', {
         key,
         bubbles: true,
@@ -27,9 +27,7 @@ describe('n-auto-complete', () => {
       })
       input.element.dispatchEvent(event)
       await nextTick()
-      expect(
-        document.querySelector('.n-base-select-option--pending')?.textContent
-      ).toBe(pendingLabel)
+      expect(menu.vm.getPendingTmNode()?.rawNode.label).toBe(pendingLabel)
       expect(event.defaultPrevented).toBe(true)
       expect(input.element.value).toBe('query')
     }
