@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- Fix `n-auto-complete` moving the input caret when navigating an open option menu with the arrow keys, closes [#7536](https://github.com/tusen-ai/naive-ui/issues/7536).
+
 ## 2.45.3
 
 `2026-08-28`

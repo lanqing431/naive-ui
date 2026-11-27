@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## NEXT_VERSION
+
+### Fixes
+
+- 修复 `n-auto-complete` 使用方向键切换已展开菜单的选项时，输入框光标也随之移动的问题，关闭 [#7536](https://github.com/tusen-ai/naive-ui/issues/7536)
+
 ## 2.45.3
 
 `2026-08-28`

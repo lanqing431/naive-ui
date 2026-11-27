@@ -266,9 +266,13 @@ export default defineComponent({
           }
           break
         case 'ArrowDown':
+          if (activeRef.value && !isComposingRef.value)
+            e.preventDefault()
           menuInstRef.value?.next()
           break
         case 'ArrowUp':
+          if (activeRef.value && !isComposingRef.value)
+            e.preventDefault()
           menuInstRef.value?.prev()
           break
       }

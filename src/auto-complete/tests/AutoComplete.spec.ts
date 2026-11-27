@@ -1,8 +1,97 @@
 import type { AutoCompleteProps } from '../index'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { NAutoComplete } from '../index'
 
 describe('n-auto-complete', () => {
+  it.each([
+    ['ArrowDown', 'second'],
+    ['ArrowUp', 'third']
+  ])('should reserve %s for an open option menu', async (key, pendingLabel) => {
+    const wrapper = mount(NAutoComplete, {
+      props: {
+        defaultValue: 'query',
+        options: ['first', 'second', 'third']
+      }
+    })
+    try {
+      const input = wrapper.find('input')
+      await input.trigger('focus')
+      expect(
+        document.querySelector('.n-base-select-option--pending')?.textContent
+      ).toBe('first')
+      const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true
+      })
+      input.element.dispatchEvent(event)
+      await nextTick()
+      expect(
+        document.querySelector('.n-base-select-option--pending')?.textContent
+      ).toBe(pendingLabel)
+      expect(event.defaultPrevented).toBe(true)
+      expect(input.element.value).toBe('query')
+    }
+    finally {
+      wrapper.unmount()
+    }
+  })
+
+  it.each(['ArrowDown', 'ArrowUp'])(
+    'should keep the default %s behavior without an active menu',
+    async (key) => {
+      const wrapper = mount(NAutoComplete, {
+        props: {
+          defaultValue: 'query',
+          options: ['first', 'second'],
+          getShow: () => false
+        }
+      })
+      try {
+        const input = wrapper.find('input')
+        await input.trigger('focus')
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true
+        })
+        input.element.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+      finally {
+        wrapper.unmount()
+      }
+    }
+  )
+
+  it.each(['ArrowDown', 'ArrowUp'])(
+    'should not cancel %s during composition',
+    async (key) => {
+      const wrapper = mount(NAutoComplete, {
+        props: {
+          defaultValue: 'query',
+          options: ['first', 'second']
+        }
+      })
+      try {
+        const input = wrapper.find('input')
+        await input.trigger('focus')
+        await input.trigger('compositionstart')
+        const event = new KeyboardEvent('keydown', {
+          key,
+          bubbles: true,
+          cancelable: true
+        })
+        input.element.dispatchEvent(event)
+        expect(event.defaultPrevented).toBe(false)
+      }
+      finally {
+        wrapper.unmount()
+      }
+    }
+  )
+
   it('should work with import on demand', () => {
     mount(NAutoComplete)
   })
