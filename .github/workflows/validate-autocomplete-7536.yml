@@ -1,0 +1,41 @@
+name: Validate autocomplete keyboard fix in fork
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.command }} (Linux Node 24)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        command: [lint, 'test:cov', 'test:browser', 'build:package', 'build:site']
+    steps:
+      - uses: actions/checkout@v6
+      - name: Enable Corepack
+        run: corepack enable
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Select the repository package manager
+        run: corepack prepare pnpm@11.10.0 --activate
+      - name: Use the official coverage test timezone
+        if: matrix.command == 'test:cov'
+        run: sudo timedatectl set-timezone Asia/Shanghai
+      - name: Install dependencies
+        run: pnpm install
+      - name: Record resolved versions
+        run: |
+          node --version
+          pnpm --version
+          pnpm list --depth 0
+      - name: Install Playwright Chromium
+        if: matrix.command == 'test:browser'
+        run: pnpm exec playwright install chromium --with-deps
+      - name: Run the complete repository command
+        run: pnpm run "${{ matrix.command }}"
